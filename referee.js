@@ -100,6 +100,8 @@ if(!isMainThread){
    send(res,{ok:true})
   });
   server.maxConnections=48;
-  server.listen(Number(process.env.PORT||8787),'127.0.0.1')
+  server.listen(Number(process.env.PORT||8787),'127.0.0.1',()=>{
+   if(process.send&&process.argv.includes('--local-test'))process.send({match,port:server.address().port})
+  })
  }
 }

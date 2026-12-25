@@ -4,3 +4,4 @@ matches.json
 .env*
 league/
 node_modules/
+/local/

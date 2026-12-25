@@ -17,7 +17,8 @@ async function run(){
  }
  while(true){
   const turn=await call('/turn');
-  if(turn.places||turn.aborted){console.log(turn);break}
+  if(turn.aborted)throw Error('Match aborted')
+  if(turn.places){console.log(turn);if(process.send&&process.argv.includes('--local-test'))process.send(turn);break}
   const index=await choose(turn);
   if(!Number.isInteger(index)||index<0||index>=turn.legal.length)throw Error('Invalid choice');
   await call('/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:turn.id,index})})
