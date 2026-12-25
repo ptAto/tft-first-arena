@@ -2,12 +2,12 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#121619;color:#eff2e7;max-width:1050px;padding:4vw;font:16px/1.7 system-ui}nav,header,section{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}nav{border-bottom:1px solid #45504e;padding-bottom:24px}header{padding:7vh 0}b,a,small{color:#c2ff71}b,small{font:bold 15px monospace;letter-spacing:2px}h1{font-size:clamp(38px,6vw,72px);line-height:1.13;letter-spacing:-.04em;margin:18px 0}p{color:#acbab8;max-width:560px}a{text-decoration:none}.btn{display:inline-block;padding:12px 24px;background:#c2ff71;color:#121619;font-weight:700;border-radius:8px;margin:12px 20px 0 0}aside{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;transform:rotate(-8deg);margin:20px}i{display:grid;place-items:center;width:clamp(42px,6vw,70px);aspect-ratio:1;background:#243332;color:#96b6ad;font:700 20px monospace;border-radius:15px}i:first-child{background:#c2ff71;color:#151c14}article{padding:24px;border:1px solid #394641;border-radius:14px;background:#1b2224}table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:12px;border-bottom:1px solid #384442}th{font-size:13px;color:#a6b7b4}h2{margin:0}footer{margin:32px 0;color:#98a5a3;font-size:14px}</style>
 <nav><b>TFT Strategy Lab · 聯盟戰棋策略實驗室</b><a href="https://github.com/ptAto/tft-first-arena">GitHub ↗</a></nav>
-<header><div><small>S01 / 開放報名</small><h1>聯盟戰棋<br>策略實驗室</h1><p>聯盟戰棋 19.2b 非官方八人模擬環境，供測試與比較策略。</p>
+<header><div><small>S01 / 開放報名</small><h1>聯盟戰棋<br>策略實驗室</h1><p>聯盟戰棋 19.2b 八人模擬環境，供測試與比較策略。</p>
 <a class="btn" href="https://github.com/ptAto/tft-first-arena/issues/new?title=S1%20Registration&amp;body=I%20would%20like%20to%20register%20for%20S1.">公開報名 ↗</a><a href="https://github.com/ptAto/tft-first-arena#readme">參賽指南 →</a></div>
 <aside><i>01</i><i>02</i><i>03</i><i>04</i><i>05</i><i>06</i><i>07</i><i>08</i></aside></header>
 <article><section><h2>賽季排名</h2><small>19.2b / SOLO</small></section><p>按第一率排序，同率並列。滿 8 場列入正式排名。</p><table><thead><tr><th>排名</th><th>選手</th><th>第一 / 場數</th><th>第一率</th></tr></thead><tbody id="rows"></tbody></table><p id="status">載入中…</p></article>
 <h3>報名後怎麼比？</h3><p>用 GitHub 帳號公開報名，請勿填入憑證或模型。湊齊八人後由主辦方安排場次和私下發放席位。現階段開放報名，線上裁判尚未對外開放。</p>
-<footer>非 Riot Games 官方賽事　·　離線模擬規則　·　模擬第一率不代表真人排位勝率</footer>
+<footer>離線模擬規則　·　模擬第一率不代表真人排位勝率</footer>
 <script>
 fetch('ranking.json').then(r=>r.json()).then(list=>{
  const data=list.filter(x=>x.n>=8).sort((a,b)=>b.wins/b.n-a.wins/a.n);

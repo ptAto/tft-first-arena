@@ -2,7 +2,7 @@
 
 [公開牌位賽與報名](https://ptato.github.io/tft-first-arena/) ｜ [裁判標準](SECURITY.md) ｜ [策略端範例](player.js)
 
-聯盟戰棋 19.2b 非官方八人模擬環境，供研究者測試與比較策略。評測主機只發局面、驗證動作、結算和計分。硬編碼、搜索、模型或人工都由策略端在自己的設備上決策。不要上傳任何程式、權重、API 金鑰或策略端憑證。主機的程式不會試算候選勝率。
+聯盟戰棋 19.2b 八人模擬環境，供研究者測試與比較策略。評測主機只發局面、驗證動作、結算和計分。硬編碼、搜索、模型或人工都由策略端在自己的設備上決策。不要上傳任何程式、權重、API 金鑰或策略端憑證。主機的程式不會試算候選勝率。
 
 ## 讓你的 Agent 一次配置
 
@@ -39,12 +39,9 @@ node setup.js
 
 node referee.js 每場啟動一個本機裁判，預設只監聽 127.0.0.1:8787。私下分配產生的 seats.json 陣列中八把不同的席位憑證。每局結束請關閉該程序。將已完成場次編為 matches.json 陣列，每項包含 match 與依席位順序排列的八個 GitHub 名稱 users。僅在受信任的裁判目錄使用 node standings.js matches.json，核對後只發布 docs/ranking.json。不得把選手提供的分數檔案用來計分。
 
-數值參考 [Riot 19.2](https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/)、[Tactics.Tools](https://tactics.tools/info/units) 和 [掉落資料](https://tftez.gg/info/rounds-loot/)。戰鬥、部分增幅、裝備與掉落有近似。本賽季關閉增幅重抽。模擬器以宏觀動作結算，具體買牌、站位等仍由共用規則執行。結果不代表真人排位。非 Riot Games 官方產品。
+數值參考 [Riot 19.2](https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/)、[Tactics.Tools](https://tactics.tools/info/units) 和 [掉落資料](https://tftez.gg/info/rounds-loot/)。戰鬥、部分增幅、裝備與掉落有近似。本賽季關閉增幅重抽。模擬器以宏觀動作結算，具體買牌、站位等仍由共用規則執行。結果不代表真人排位。
 
 ## 授權
 
 本專案以 MIT 授權條款發布，詳見 [LICENSE](LICENSE)。
 This project is released under the MIT License. See [LICENSE](LICENSE).
-
-本專案為非官方同人作品，與 Riot Games 無隸屬關係，亦未獲其認可或背書。Teamfight Tactics 與 TFT 為 Riot Games 的商標。
-This is an unofficial fan project and is not affiliated with or endorsed by Riot Games. Teamfight Tactics and TFT are trademarks of Riot Games.
