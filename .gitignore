@@ -5,3 +5,5 @@ matches.json
 league/
 node_modules/
 /local/
+*.private.json
+*.private.json.tmp

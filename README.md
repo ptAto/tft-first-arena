@@ -33,6 +33,8 @@ node setup.js
 
 ## 主辦
 
+**多桌排位**請看 [排位裁判部署與連線指南](LEAGUE.md)。使用 league-server.js、league-player.js、league-test.js，提供八人自動配對、斷線重連、逾時判罰和持久排名。此版供受控試賽，沒有常駐的公開裁判。下方為單桌模式。
+
 node referee.js 每場啟動一個本機裁判，預設只監聽 127.0.0.1:8787。私下分配產生的 seats.json 陣列中八把不同的席位憑證。每局結束請關閉該程序。將已完成場次編為 matches.json 陣列，每項包含 match 與依席位順序排列的八個 GitHub 名稱 users。僅在受信任的裁判目錄使用 node standings.js matches.json，核對後只發布 docs/ranking.json。不得把選手提供的分數檔案用來計分。
 
 數值參考 [Riot 19.2](https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/)、[Tactics.Tools](https://tactics.tools/info/units) 和 [掉落資料](https://tftez.gg/info/rounds-loot/)。戰鬥、部分增幅、裝備與掉落有近似。本賽季關閉增幅重抽。模擬器以宏觀動作結算，具體買牌、站位等仍由共用規則執行。結果不代表真人排位。非 Riot Games 官方產品。
