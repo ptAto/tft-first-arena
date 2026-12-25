@@ -52,6 +52,12 @@ async function run(){
  assert.equal(board.reduce((n,v)=>n+v.wins,0),3);
  assert.equal(board.find(v=>v.user===names[0]).drops,1);
  server.close();server.closeAllConnections();await start();assert.deepEqual(await call(0,'ranking'),board);
+ assert.throws(()=>league({tables:129}));
+ await call(0,'answer','x'.repeat(129),413);
+ const burst=await Promise.all(Array.from({length:65},()=>fetch(base+'/status').then(async r=>{await r.text();return r.status})));
+ assert(burst.includes(429)&&burst.every(n=>[401,429].includes(n)));
+ await call(0,'status');
+ console.log('PASS request limits and authenticated access');
  console.log('PASS forfeit and restart',board.length,'players')
 }
 run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{

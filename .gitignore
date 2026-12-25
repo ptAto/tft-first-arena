@@ -7,3 +7,7 @@ node_modules/
 /local/
 *.private.json
 *.private.json.tmp
+*.pem
+*.key
+*.pfx
+*.p12

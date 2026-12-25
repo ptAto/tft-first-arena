@@ -11,7 +11,8 @@ function init(names){
  if(names.length<8||names.some(n=>!/^[a-z0-9-]{1,39}$/i.test(n))||new Set(names.map(n=>n.toLowerCase())).size!==names.length)throw Error('Provide at least 8 unique player names');
  fs.writeFileSync('players.private.json',JSON.stringify(names.map(user=>({user,key:token()})),null,2),{flag:'wx',mode:0o600})
 }
-function league({tables=2,timeout=15000,grace=30000,ttl=60000}={}){
+function league({tls,tables=2,timeout=15000,grace=30000,ttl=60000}={}){
+ if(!Number.isInteger(tables)||tables<1||tables>128)throw Error('Invalid table count');
  const accounts=new Map(read('players.private.json').map(({key,user})=>[digest(key),{user,last:0}]));
  const queue=new Set(),active=new Set();
  let history=fs.existsSync('results.private.json')?read('results.private.json'):[];
@@ -28,7 +29,7 @@ function league({tables=2,timeout=15000,grace=30000,ttl=60000}={}){
   return ordered.map((r,i)=>{if(!i||ordered[i-1].wins*r.n!==r.wins*ordered[i-1].n)rank=i+1;return {...r,rank:r.n>=8?rank:null}})
  }
  function send(res,v,code=200){
-  res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(v))
+  res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'",...(tls?{'Strict-Transport-Security':'max-age=86400'}:{})});res.end(JSON.stringify(v))
  }
  function flush(p){
   if(!p.pending)return;
@@ -81,17 +82,31 @@ function league({tables=2,timeout=15000,grace=30000,ttl=60000}={}){
   }
  }
  function advance(g,n){clearTimeout(g.timer);g.turn=null;Atomics.store(g.box,0,n);Atomics.notify(g.box,0)}
- const server=http.createServer({maxHeaderSize:4096,requestTimeout:5000},async(req,res)=>{
+ const buckets=new Map();
+ function allow(ip){
+  const second=Math.floor(Date.now()/1000);
+  let b=buckets.get(ip);
+  if(!b&&buckets.size>=4096)return false;
+  if(b?.second!==second)buckets.set(ip,b={second,hits:0});
+  return ++b.hits<=30
+ }
+ const server=(tls?require('node:https'):http).createServer({...tls,minVersion:'TLSv1.2',handshakeTimeout:5000,maxHeaderSize:4096,headersTimeout:5000,requestTimeout:5000,connectionsCheckingInterval:1000},async(req,res)=>{
   const reply=(v,n)=>send(res,v,n),reject=(n=400)=>reply({error:'rejected'},n);
-  if(req.method==='GET'&&req.url==='/ranking')return reply(board());
+  const ip=req.socket.remoteAddress;
+  if(req.headers['transfer-encoding']||Number(req.headers['content-length']||0)>(req.url==='/answer'?128:0)){
+   res.setHeader('Connection','close');return reject(413)
+  }
+  if(req.method==='GET'&&req.url==='/ranking')return allow(ip)?reply(board()):reject(429);
+  if(req.headersDistinct.authorization?.length>1)return reject();
   const auth=req.headers.authorization;
   const p=auth?.startsWith('Bearer ')?accounts.get(digest(auth.slice(7))):null;
-  if(!p)return reject(401);
+  if(!p)return reject(allow(ip)?401:429);
   const now=Date.now();
   if(!p.window||now-p.window>=1000){p.window=now;p.hits=0}
   if(++p.hits>200)return reject(429);
   const op=req.method+' '+req.url;
   if(op==='POST /join'){
+   if(!p.game&&!queue.has(p)&&queue.size>=Math.max(64,tables*16))return reject(503);
    if(!p.game){p.last=now;queue.add(p);match()}
   }else if(op==='POST /leave'){
    if(p.game)return reject(409);
@@ -115,13 +130,18 @@ function league({tables=2,timeout=15000,grace=30000,ttl=60000}={}){
   if(queue.has(p))p.last=now;
   reply(p.game?{status:p.game.out.has(p.seat)?'forfeit':'playing',match:p.game.id,seat:p.seat}:queue.has(p)?{status:'queued',position:[...queue].indexOf(p)+1}:{status:'idle',last:latest.get(p.user)})
  });
- const sweep=setInterval(match,1000);sweep.unref();
- server.maxConnections=256;
+ const sweep=setInterval(()=>{for(const [ip,b] of buckets)if(b.second<Math.floor(Date.now()/1000))buckets.delete(ip);match()},1000);sweep.unref();
+ server.maxConnections=Math.max(256,tables*24+128);
+ server.maxRequestsPerSocket=2000;
  server.once('close',()=>{clearInterval(sweep);for(const g of active)g.worker.terminate()});
  return server
 }
 module.exports={league,init};
 if(require.main===module){
  if(process.argv[2]==='init')init(process.argv.slice(3));
+ else if(process.argv[2]==='https'){
+  const tls={key:fs.readFileSync(process.env.TLS_KEY),cert:fs.readFileSync(process.env.TLS_CERT)};
+  league({tls,tables:Number(process.env.TABLES||2)}).listen(Number(process.env.PORT||8443),'0.0.0.0')
+ }else if(process.argv[2])throw Error('Unknown mode');
  else league().listen(8787,'127.0.0.1',()=>console.log('Ready 127.0.0.1:8787'))
 }
