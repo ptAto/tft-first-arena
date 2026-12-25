@@ -1,0 +1,6 @@
+*.seats.json
+*.result.json
+matches.json
+.env*
+league/
+node_modules/

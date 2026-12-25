@@ -1,28 +1,22 @@
-# First Arena · S1
+# FIRST / 08 · 社群策略賽
 
-[公開牌位賽](https://ptato.github.io/tft-first-arena/) ｜ [評分紀錄](https://github.com/ptAto/tft-first-arena/actions)
+[公開牌位賽與報名](https://ptato.github.io/tft-first-arena/) ｜ [裁判標準](SECURITY.md) ｜ [選手端範例](player.js)
 
-社群研究用的八人離線模擬環境。採聯盟戰棋 19.2b 快照，從 1-1 出發，第一名得 1，其他得 0。對手、戰鬥時序、掉落及部分增幅經過簡化。結果僅反映此模擬器。請勿用於即時對戰輔助。
+聯盟戰棋 19.2b 非官方八人模擬環境。賽會只發局面、驗證動作、結算和計分。硬編碼、搜索、模型或人工都由選手在自己的設備上決策。不要上傳任何程式、權重、API 金鑰或選手憑證。主機的程式不會試算候選勝率。
 
-## 訓練與參賽
+## 報名與開賽
 
-使用 Node.js 22，不需要安裝相依套件。大量訓練建議在 Kaggle 執行，可將公開庫下載為 ZIP 並解壓到筆記本工作目錄。以下在含 selfplay.js 的目錄執行。
+1. 在網站以 GitHub 帳號開報名 Issue。公開催辦，線上裁判仍待部署。主辦方安排場次後私下提供 HTTPS 位址和一次性席位憑證。
+2. 使用 Node.js 22。複製 player.js，改寫 choose(turn)，回傳合法選項陣列的零起算索引。可用任何語言實作相同 HTTP 協定。
+3. 在自己的執行環境私下設定 ARENA 和 SEAT，執行 node player.js。每回合只回一個答案。八人就緒後開局。
+4. 每局第一得 1，其他為 0。以第一率排序，同率並列。滿 8 局進正式榜，建議每組八局輪換席位。排名由主辦人核對裁判結果後發布。
 
-```sh
-node rank.js test
-node selfplay.js 16 64 2 league
-```
+## 模擬及訓練
 
-依序為批數、每批八人局數、工作執行緒數、輸出目錄。每 16 批輸出一次，範例會產生 league/policy-016.json。純自我對弈和規則對手交錯。這是可從零訓練的公開基線，未附私人訓練權重。可修改 selfplay.js 的優化方式，輸出需符合 coach.js 的八組權重。若只是試投稿，可下載 [零權重範本](docs/template.json)。
+無外部 npm 相依。執行 node referee.js --test 可做一場八席介面連通測試，全部席位選第一個合法選項。訓練範例可在 Kaggle 載入公開庫後執行 node selfplay.js 16 64 2 league，每 16 批輸出權重。這是參賽者可自行使用的訓練基線。訓練與比賽接口不同，接入時需自行把決策映射為 legal 索引。動作定義見 docs/actions.json。
 
-1. 到網站選擇權重檔。網頁只取 version 和 w，核對維度、有限值與絕對值上限 10。
-2. 複製壓縮後的 JSON，開啟 GitHub Issue，保持標題 `[S1] Entry`。只貼純 JSON，不加程式碼框，送出後權重會公開。請勿提交任何機密。
-3. 每個新 Issue 觸發 GitHub Actions。只解讀數字，使用固定推論函式。失敗時查看 Actions，修正後開新 Issue。編輯舊 Issue 不會重算。每人保留編號最新的有效提交，撤銷可聯絡維護者。
+## 主辦
 
-## 評分
+node referee.js 每場啟動一個本機裁判，預設只監聽 127.0.0.1:8787。私下分配產生的 seats.json 陣列中八把不同的席位憑證。每局結束請關閉該程序。將已完成場次編為 matches.json 陣列，每項包含 match 與依席位順序排列的八個 GitHub 名稱 users。僅在受信任的裁判目錄使用 node standings.js matches.json，核對後只發布 docs/ranking.json。不得把選手提供的分數檔案用來計分。
 
-挑戰者和七名規則對手共用牌庫。每份模型使用同樣的 32 個開局，種子從 710000000 起，依第一名次數排序，同分並列。這是小樣本公開測試，可能過度適應已知種子。沒有獎金或真人排位換算。歡迎透過 PR 提交模擬器修正、訓練演算法及可重現的測試。
-
-## 資料與權利
-
-數值參考 [Riot 19.2](https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/)、[Tactics.Tools](https://tactics.tools/info/units) 和 [掉落資料](https://tftez.gg/info/rounds-loot/)。本專案不含遊戲圖像、音樂或客戶端。非 Riot Games 官方產品，未經其背書。遊戲名稱及相關內容權利屬原權利人。
+數值參考 [Riot 19.2](https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/)、[Tactics.Tools](https://tactics.tools/info/units) 和 [掉落資料](https://tftez.gg/info/rounds-loot/)。戰鬥、部分增幅、裝備與掉落有近似。本賽季關閉增幅重抽。模擬器以宏觀動作結算，具體買牌、站位等仍由共用規則執行。結果不代表真人排位。非 Riot Games 官方產品。
